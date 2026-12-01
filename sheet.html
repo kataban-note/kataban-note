@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>型番シート</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1f;--muted:#666;--line:#ddd;--red:#b42318;--link:#1a5fb4}
+@media (prefers-color-scheme:dark){:root{--bg:#14161a;--fg:#e8e8ea;--muted:#a0a0a8;--line:#333;--red:#ff7b72;--link:#7ab3ff}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.8 "Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+a{color:var(--link)}
+h1{font-size:1.4em;line-height:1.4}
+h2{font-size:1.15em;border-bottom:1px solid var(--line);padding-bottom:4px;margin-top:2em}
+h2.karakuchi{color:var(--red)}
+table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}
+td,th{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+blockquote{margin:0;padding:4px 12px;border-left:3px solid var(--line);color:var(--muted)}
+.back{font-size:.9em}
+</style>
+</head>
+<body>
+<main>
+<p class="back"><a id="back" href="index.html">← 型番ノートに戻る</a></p>
+<article id="sheet">読み込み中…</article>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script>
+(function(){
+  var el=document.getElementById("sheet");
+  var id=(new URLSearchParams(location.search).get("id")||"").toLowerCase();
+  if(!/^[a-z0-9][a-z0-9\-]*$/.test(id)){ el.textContent="型番の指定がありません。"; return; }
+  document.getElementById("back").href="index.html#ref-"+id;
+  fetch("sheets/"+id+".md",{cache:"no-cache"}).then(function(r){ if(!r.ok) throw 0; return r.text(); }).then(function(md){
+    el.innerHTML=DOMPurify.sanitize(marked.parse(md));
+    var h=el.querySelector("h1"); if(h) document.title=h.textContent;
+    el.querySelectorAll("h2").forEach(function(x){ if(x.textContent.indexOf("辛口")>=0) x.className="karakuchi"; });
+    el.querySelectorAll("a[href^='http']").forEach(function(a){ a.target="_blank"; a.rel="noopener noreferrer"; });
+  }).catch(function(){ el.textContent="この型番のシートはまだありません。"; });
+})();
+</script>
+</body>
+</html>
